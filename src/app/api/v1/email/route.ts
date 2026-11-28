@@ -1,7 +1,7 @@
 import {GenericErrorResponse, GenericResponse} from "@/schemas/GenericSchemas";
 import {ConstantsResponsesGenerics} from "@/utils/constants";
 import {NextResponse} from "next/server";
-import {render} from "@react-email/render";
+import {render} from "react-email";
 import {sendEmail} from "@/lib/email/email";
 import ContactEmailTemplate from "@/lib/email/templates/ContactEmailTemplate";
 import {FormDataEmail} from "@/schemas/EmailSchemas";
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
         const response = await sendEmail({
             from: body.email,
             subject: "Hellooo!",
-            html: render(ContactEmailTemplate(
+            html: await render(ContactEmailTemplate(
                 {
                     name: body.name,
                     subject: body.subject,
@@ -40,11 +40,11 @@ export async function POST(request: Request) {
                 status: errorResponse.statusCode
             });
         }
-    } catch (error: any) {
+    } catch (error) {
         const errorResponse: GenericErrorResponse = {
             statusCode: ConstantsResponsesGenerics.INTERNAL_SERVER_ERROR.code,
             statusMessage: ConstantsResponsesGenerics.INTERNAL_SERVER_ERROR.message,
-            errors: error.toString()
+            errors: error instanceof Error ? error.message : String(error)
         };
         return NextResponse.json((errorResponse), {
             status: ConstantsResponsesGenerics.INTERNAL_SERVER_ERROR.code

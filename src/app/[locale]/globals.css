@@ -1,6 +1,9 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@plugin "daisyui";
+
+@theme {
+    --color-custom-blue: #368fd4;
+}
 @layer components {
     .progress-custom-color::-webkit-progress-value {
         background-color: #368fd4;

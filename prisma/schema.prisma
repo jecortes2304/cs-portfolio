@@ -1,32 +1,9 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("POSTGRES_URL")
-}
-
-enum ProjectType {
-  mobile
-  web
-  desktop
-  game
-  cli
-  other
-}
-
-enum ProjectStatus {
-  finished
-  inProgress
-  pending
-  discontinued
 }
 
 model User {
@@ -162,17 +139,82 @@ model Project {
   user   User @relation(fields: [userId], references: [id])
 
   name          String
-  type          ProjectType
+  type          String
+  typeOption    ProjectTypeOption @relation(fields: [type], references: [code])
   bannerPath    String?
   logoPath      String?
   imagesPath    String?
   repositoryUrl String?
   publishUrl    String?
-  status        ProjectStatus
+  status        String
+  statusOption  ProjectStatusOption @relation(fields: [status], references: [code])
   techStack     String[]
   descriptionEs String
   descriptionEn String
   visible       Boolean       @default(true)
+  assets        ProjectAsset[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deleted   Boolean  @default(false)
+}
+
+model ProjectTypeOption {
+  code        String    @id
+  labelEs     String
+  labelEn     String
+  icon        String?
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  projects    Project[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deleted   Boolean  @default(false)
+}
+
+model ProjectStatusOption {
+  code        String    @id
+  labelEs     String
+  labelEn     String
+  icon        String?
+  sortOrder   Int       @default(0)
+  active      Boolean   @default(true)
+  projects    Project[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deleted   Boolean  @default(false)
+}
+
+model ProjectAsset {
+  id           Int      @id @default(autoincrement())
+  projectId    Int
+  project      Project  @relation(fields: [projectId], references: [id])
+  kind         String
+  path         String
+  storageKey   String?
+  originalName String?
+  mimeType     String?
+  size         Int?
+  order        Int      @default(0)
+  metadata     Json?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  deleted   Boolean  @default(false)
+}
+
+model ProjectImageTemplate {
+  id          Int      @id @default(autoincrement())
+  code        String   @unique
+  labelEs     String
+  labelEn     String
+  category    String
+  previewPath String?
+  metadata    Json?
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

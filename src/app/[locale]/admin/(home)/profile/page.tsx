@@ -5,7 +5,6 @@ import Image from "next/image";
 import {useTranslations} from "next-intl";
 import {ArrowUpOnSquareIcon, CheckCircleIcon, PlusIcon, TrashIcon,} from "@heroicons/react/24/outline";
 
-// Simple local type for the profile form
 type SocialPlatform =
     | "instagram"
     | "twitter"

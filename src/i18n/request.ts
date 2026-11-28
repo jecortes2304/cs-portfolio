@@ -6,7 +6,7 @@ export default getRequestConfig(async ({requestLocale}) => {
     let locale = await requestLocale;
 
     if (!locale || !locales.includes(locale as any)) {
-        locale = 'en'; // O notFound() si prefieres ser estricto
+        locale = 'en';
     }
 
     return {

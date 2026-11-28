@@ -20,7 +20,7 @@ import {
 import {ClockIcon, RocketLaunchIcon} from "@heroicons/react/16/solid";
 import Image from "next/image";
 import {useTranslations} from "next-intl";
-import {useMemo} from "react";
+import {type ReactElement, useMemo} from "react";
 
 type SortKey = "name" | "type" | "status" | "id";
 type SortOrder = "asc" | "desc";
@@ -41,7 +41,7 @@ type Props = {
     sortOrder: SortOrder;
 };
 
-const typeIconMap: Record<ProjectType, JSX.Element> = {
+const typeIconMap: Record<string, ReactElement> = {
     desktop: <ComputerDesktopIcon className="w-5 h-5" />,
     mobile: <DevicePhoneMobileIcon className="w-5 h-5" />,
     web: <GlobeAltIcon className="w-5 h-5" />,
@@ -50,7 +50,7 @@ const typeIconMap: Record<ProjectType, JSX.Element> = {
     other: <DocumentChartBarIcon className="w-5 h-5" />,
 };
 
-const statusIconMap: Record<ProjectStatus, JSX.Element> = {
+const statusIconMap: Record<string, ReactElement> = {
     finished: <CheckCircleIcon className="w-5 h-5 text-success" />,
     inProgress: <RocketLaunchIcon className="w-5 h-5 text-primary" />,
     pending: <ClockIcon className="w-5 h-5 text-info" />,
@@ -94,9 +94,20 @@ export function ProjectsTable({
         pageItems.length > 0 &&
         pageItems.every((p) => selectedIds.includes(p.id));
 
-    const typeLabel = (type: ProjectType) => t(`types.${type}`);
-    const statusLabel = (st: ProjectStatus) => t(`status.${st}`);
-
+    const typeLabel = (type: ProjectType) => {
+        try {
+            return t(`types.${type}`);
+        } catch {
+            return type;
+        }
+    };
+    const statusLabel = (status: ProjectStatus) => {
+        try {
+            return t(`status.${status}`);
+        } catch {
+            return status;
+        }
+    };
     const handleToggleAll = (checked: boolean) => {
         if (checked) {
             onToggleAllAction(pageItems.map((p) => p.id));
@@ -188,7 +199,7 @@ export function ProjectsTable({
                             <td className="font-medium">{p.name}</td>
                             <td title={typeLabel(p.type)} className="tooltip">
                                 <div className="flex items-center gap-2">
-                                    {typeIconMap[p.type]}
+                                    {typeIconMap[p.type] ?? <DocumentChartBarIcon className="w-5 h-5" />}
                                 </div>
                             </td>
                             <td>
@@ -219,7 +230,7 @@ export function ProjectsTable({
                             </td>
                             <td title={statusLabel(p.status)} className="tooltip">
                                 <div className="flex items-center gap-2">
-                                    {statusIconMap[p.status]}
+                                    {statusIconMap[p.status] ?? <CheckCircleIcon className="w-5 h-5 text-base-content/70" />}
                                 </div>
                             </td>
                             <td>
@@ -302,3 +313,6 @@ export function ProjectsTable({
         </>
     );
 }
+
+
+

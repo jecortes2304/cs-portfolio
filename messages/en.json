@@ -186,7 +186,8 @@
         "deleteSelected": "Delete selected",
         "cancel": "Cancel",
         "save": "Save",
-        "close": "Close"
+        "close": "Close",
+        "search": "Search"
       },
       "pagination": {
         "showing": "Showing",
@@ -209,7 +210,11 @@
         "banner": "Banner",
         "images": "Images",
         "remove": "Remove",
-        "visible": "Visible"
+        "visible": "Visible",
+        "unsplashBannerSearch": "Search banner base on Unsplash",
+        "unsplashNotConfigured": "Unsplash is not configured. Add UNSPLASH_ACCESS_KEY to enable search.",
+        "bannerBase": "Unsplash base",
+        "bannerContent": "Screenshot/content to place on top"
       },
       "stackModal": {
         "title": "Tech stack"
@@ -303,6 +308,90 @@
           "title": "Hero image (optional)",
           "pathPlaceholder": "Hero image path or URL",
           "help": "Recommended wide image. Upload a file or paste a path/URL."
+        }
+      }
+    },
+    "CatalogPage": {
+      "title": "Catalog",
+      "subtitle": "Manage the master data that feeds the projects backoffice.",
+      "loading": "Loading...",
+      "new": "New",
+      "yes": "Yes",
+      "no": "No",
+      "active": "Active",
+      "inactive": "Inactive",
+      "noImage": "No image",
+      "actions": "Actions",
+      "code": "Code",
+      "labelEs": "Spanish label",
+      "labelEn": "English label",
+      "icon": "Icon",
+      "order": "Order",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saving": "Saving...",
+      "edit": "Edit",
+      "create": "Create",
+      "types": {
+        "title": "Project types",
+        "singular": "type"
+      },
+      "statuses": {
+        "title": "Project statuses",
+        "singular": "status"
+      },
+      "templates": {
+        "title": "Image templates",
+        "description": "Upload the base photo for a laptop, mobile, monitor, or any frame you want to use in galleries.",
+        "new": "New template",
+        "createTitle": "Create template",
+        "editTitle": "Edit template",
+        "category": "Category",
+        "basePhoto": "Template base photo",
+        "screenArea": "Screen area",
+        "screenHelp": "Mark in percentages where the screenshot will be placed inside the base photo.",
+        "x": "X %",
+        "y": "Y %",
+        "width": "Width %",
+        "height": "Height %",
+        "radius": "Radius %",
+        "previewAlt": "Template preview",
+        "selectImage": "Select an image",
+        "categories": {
+          "desktop": "Desktop",
+          "mobile": "Mobile",
+          "web": "Web",
+          "tablet": "Tablet",
+          "other": "Other"
+        },
+        "baseImage": "Base image",
+        "baseImageHelp": "Drag the image in the preview or use the controls to fit it fully.",
+        "zoom": "Zoom",
+        "offsetX": "Move X",
+        "offsetY": "Move Y",
+        "dragHelp": "Drag the image to move it. Drag the rectangle to move the area. Use the corner dot to resize it."
+      },
+      "imageEditor": {
+        "title": "Edit image",
+        "cancel": "Cancel",
+        "useImage": "Use image",
+        "processing": "Processing...",
+        "logoShape": "Logo shape",
+        "template": "Template",
+        "noTemplates": "Create templates in Catalog first.",
+        "zoom": "Zoom",
+        "moveX": "Move horizontally",
+        "moveY": "Move vertically",
+        "previewAlt": "Preview",
+        "generationError": "Could not generate the image",
+        "canvasUnavailable": "Canvas unavailable",
+        "shapes": {
+          "circle": "Circle",
+          "oval": "Oval",
+          "rectangle": "Rectangle",
+          "square": "Square",
+          "triangle": "Triangle",
+          "diamond": "Diamond"
         }
       }
     }

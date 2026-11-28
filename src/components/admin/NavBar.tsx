@@ -1,14 +1,16 @@
 "use client";
 
 import React from "react";
-import {useTranslations} from "next-intl";
+import {useLocale, useTranslations} from "next-intl";
+import {signOut} from "next-auth/react";
 import Image from "next/image";
 
 const NavBar: React.FC = () => {
     const t = useTranslations("AdminPanel.HomePage.NavBar");
 
-    const handleLogout = () => {
-        console.log("Logout...");
+    const locale = useLocale();
+    const handleLogout = async () => {
+        await signOut({callbackUrl: `/${locale}/admin/auth`});
     };
 
     return (

@@ -1,9 +1,32 @@
-// /lib/prisma/project.repository.ts
-
-import {Project} from "@prisma/client";
+import {Prisma, Project, ProjectAsset} from "@prisma/client";
 import {CrudRepositoryComplete} from "@/lib/prisma/CrudRepository";
-import {ProjectCreateSchema, ProjectSchema, ProjectUpdateSchema} from "@/schemas/ProjectSchemas";
+import {
+    ProjectAssetKind,
+    ProjectAssetMetadata,
+    ProjectAssetSchema,
+    ProjectCreateSchema,
+    ProjectSchema,
+    ProjectStatus,
+    ProjectType,
+    ProjectUpdateSchema
+} from "@/schemas/ProjectSchemas";
 import prisma from "@/lib/prisma";
+
+type ProjectWithAssets = Project & {
+    assets?: ProjectAsset[];
+};
+
+type CreateProjectAssetInput = {
+    projectId: number;
+    kind: ProjectAssetKind;
+    path: string;
+    storageKey?: string;
+    originalName?: string;
+    mimeType?: string;
+    size?: number;
+    order?: number;
+    metadata?: Prisma.InputJsonValue;
+};
 
 export class ProjectRepository extends CrudRepositoryComplete<
     ProjectCreateSchema | ProjectUpdateSchema,
@@ -35,6 +58,7 @@ export class ProjectRepository extends CrudRepositoryComplete<
     async findById(id: number): Promise<ProjectSchema | null> {
         const project = await prisma.project.findFirst({
             where: { id, deleted: false },
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return project ? this.mapToSchema(project) : null;
@@ -44,6 +68,7 @@ export class ProjectRepository extends CrudRepositoryComplete<
         const projects = await prisma.project.findMany({
             where: { deleted: false },
             orderBy: { createdAt: "desc" },
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return projects.map((p) => this.mapToSchema(p));
@@ -56,7 +81,7 @@ export class ProjectRepository extends CrudRepositoryComplete<
 
         if (!existing) return null;
 
-        const updated = await prisma.project.update({
+        await prisma.project.update({
             where: { id },
             data: {
                 name: data.name ?? existing.name,
@@ -86,7 +111,25 @@ export class ProjectRepository extends CrudRepositoryComplete<
             },
         });
 
-        return this.mapToSchema(updated);
+        return this.findById(id);
+    }
+
+    async createAsset(data: CreateProjectAssetInput): Promise<ProjectAssetSchema> {
+        const asset = await prisma.projectAsset.create({
+            data: {
+                projectId: data.projectId,
+                kind: data.kind,
+                path: data.path,
+                storageKey: data.storageKey,
+                originalName: data.originalName,
+                mimeType: data.mimeType,
+                size: data.size,
+                order: data.order ?? 0,
+                metadata: data.metadata,
+            },
+        });
+
+        return this.mapAssetToSchema(asset);
     }
 
     async deleteById(id: number): Promise<boolean> {
@@ -111,6 +154,7 @@ export class ProjectRepository extends CrudRepositoryComplete<
             orderBy: { createdAt: "desc" },
             skip,
             take: pageSize,
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return projects.map((p) => this.mapToSchema(p));
@@ -121,10 +165,8 @@ export class ProjectRepository extends CrudRepositoryComplete<
         value: ProjectSchema[K]
     ): Promise<ProjectSchema | null> {
         const project = await prisma.project.findFirst({
-            where: {
-                deleted: false,
-                [field]: value,
-            } as any,
+            where: this.buildWhere(field, value),
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return project ? this.mapToSchema(project) : null;
@@ -135,10 +177,8 @@ export class ProjectRepository extends CrudRepositoryComplete<
         value: ProjectSchema[K]
     ): Promise<ProjectSchema[]> {
         const projects = await prisma.project.findMany({
-            where: {
-                deleted: false,
-                [field]: value,
-            } as any,
+            where: this.buildWhere(field, value),
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return projects.map((p) => this.mapToSchema(p));
@@ -170,11 +210,9 @@ export class ProjectRepository extends CrudRepositoryComplete<
 
     async findByFilters(filters: Partial<ProjectSchema>): Promise<ProjectSchema[]> {
         const projects = await prisma.project.findMany({
-            where: {
-                deleted: false,
-                ...filters,
-            } as any,
+            where: this.buildFiltersWhere(filters),
             orderBy: { createdAt: "desc" },
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return projects.map((p) => this.mapToSchema(p));
@@ -189,34 +227,88 @@ export class ProjectRepository extends CrudRepositoryComplete<
         const skip = (page - 1) * pageSize;
 
         const projects = await prisma.project.findMany({
-            where: {
-                deleted: false,
-                [field]: value,
-            } as any,
+            where: this.buildWhere(field, value),
             orderBy: { createdAt: "desc" },
             skip,
             take: pageSize,
+            include: { assets: { where: { deleted: false }, orderBy: { order: "asc" } } },
         });
 
         return projects.map((p) => this.mapToSchema(p));
     }
 
-    private mapToSchema(project: Project): ProjectSchema {
+    private buildWhere<K extends keyof ProjectSchema>(field: K, value: ProjectSchema[K]): Prisma.ProjectWhereInput {
+        const where: Prisma.ProjectWhereInput = {deleted: false};
+        this.applyFilter(where, field, value);
+        return where;
+    }
+
+    private buildFiltersWhere(filters: Partial<ProjectSchema>): Prisma.ProjectWhereInput {
+        const where: Prisma.ProjectWhereInput = {deleted: false};
+        const entries = Object.entries(filters) as [keyof ProjectSchema, ProjectSchema[keyof ProjectSchema]][];
+
+        for (const [field, value] of entries) {
+            this.applyFilter(where, field, value);
+        }
+
+        return where;
+    }
+
+    private applyFilter(where: Prisma.ProjectWhereInput, field: keyof ProjectSchema, value: ProjectSchema[keyof ProjectSchema] | undefined): void {
+        if (value === undefined) return;
+
+        if (field === "id" && typeof value === "number") where.id = value;
+        if (field === "userId" && typeof value === "number") where.userId = value;
+        if (field === "name" && typeof value === "string") where.name = value;
+        if (field === "type" && typeof value === "string") where.type = value;
+        if (field === "bannerPath" && typeof value === "string") where.bannerPath = value;
+        if (field === "logoPath" && typeof value === "string") where.logoPath = value;
+        if (field === "imagesPath" && typeof value === "string") where.imagesPath = value;
+        if (field === "repositoryUrl" && typeof value === "string") where.repositoryUrl = value;
+        if (field === "publishUrl" && typeof value === "string") where.publishUrl = value;
+        if (field === "status" && typeof value === "string") where.status = value;
+        if (field === "descriptionEs" && typeof value === "string") where.descriptionEs = value;
+        if (field === "descriptionEn" && typeof value === "string") where.descriptionEn = value;
+        if (field === "visible" && typeof value === "boolean") where.visible = value;
+        if (field === "techStack" && Array.isArray(value) && value.every((item): item is string => typeof item === "string")) where.techStack = {equals: value};
+    }
+
+    private mapToSchema(project: ProjectWithAssets): ProjectSchema {
         return {
             id: project.id,
             userId: project.userId,
             name: project.name,
-            type: project.type,
+            type: project.type as ProjectType,
             bannerPath: project.bannerPath ?? "",
             logoPath: project.logoPath ?? "",
             imagesPath: project.imagesPath ?? "",
             repositoryUrl: project.repositoryUrl ?? "",
             publishUrl: project.publishUrl ?? "",
-            status: project.status,
+            status: project.status as ProjectStatus,
             techStack: project.techStack,
             descriptionEs: project.descriptionEs,
             descriptionEn: project.descriptionEn,
             visible: project.visible,
+            assets: project.assets?.map((asset) => this.mapAssetToSchema(asset)) ?? [],
+        };
+    }
+
+    private mapAssetToSchema(asset: ProjectAsset): ProjectAssetSchema {
+        return {
+            id: asset.id,
+            projectId: asset.projectId,
+            kind: asset.kind as ProjectAssetKind,
+            path: asset.path,
+            storageKey: asset.storageKey ?? "",
+            originalName: asset.originalName ?? "",
+            mimeType: asset.mimeType ?? "",
+            size: asset.size ?? 0,
+            order: asset.order,
+            metadata: asset.metadata as ProjectAssetMetadata | null,
         };
     }
 }
+
+
+
+

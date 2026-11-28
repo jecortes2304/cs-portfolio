@@ -1,0 +1,21 @@
+allowBuilds:
+  '@parcel/watcher': true
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@swc/core': true
+  bcrypt: true
+  esbuild: true
+  msgpackr-extract: set this to true or false
+  prisma: true
+  sharp: true
+  unrs-resolver: true
+  workerd: set this to true or false
+minimumReleaseAgeExclude:
+  - '@next/eslint-plugin-next@16.3.5'
+  - daisyui@5.7.37
+  - eslint-config-next@16.3.5
+  - icu-minify@4.14.4
+  - next-intl-swc-plugin-extractor@4.14.4
+  - next-intl@4.14.4
+  - nodemailer@10.0.8
+  - use-intl@4.14.4

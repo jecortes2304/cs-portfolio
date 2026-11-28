@@ -186,7 +186,8 @@
         "deleteSelected": "Eliminar seleccionados",
         "cancel": "Cancelar",
         "save": "Guardar",
-        "close": "Cerrar"
+        "close": "Cerrar",
+        "search": "Buscar"
       },
       "pagination": {
         "showing": "Mostrando",
@@ -209,7 +210,11 @@
         "banner": "Banner",
         "images": "Imágenes",
         "remove": "Eliminar",
-        "visible": "Visible"
+        "visible": "Visible",
+        "unsplashBannerSearch": "Buscar base de banner en Unsplash",
+        "unsplashNotConfigured": "Unsplash no está configurado. Añade UNSPLASH_ACCESS_KEY para activar la búsqueda.",
+        "bannerBase": "Base Unsplash",
+        "bannerContent": "Captura/contenido para colocar encima"
       },
       "stackModal": {
         "title": "Tecnologías"
@@ -303,6 +308,90 @@
           "title": "Imagen del hero (opcional)",
           "pathPlaceholder": "Ruta o URL de la imagen hero",
           "help": "Imagen panorámica recomendada. Sube un archivo o pega una ruta/URL."
+        }
+      }
+    },
+    "CatalogPage": {
+      "title": "Catálogo",
+      "subtitle": "Gestiona las maestras que alimentan el backoffice de proyectos.",
+      "loading": "Cargando...",
+      "new": "Nuevo",
+      "yes": "Sí",
+      "no": "No",
+      "active": "Activo",
+      "inactive": "Inactivo",
+      "noImage": "Sin imagen",
+      "actions": "Acciones",
+      "code": "Código",
+      "labelEs": "Etiqueta ES",
+      "labelEn": "Etiqueta EN",
+      "icon": "Icono",
+      "order": "Orden",
+      "cancel": "Cancelar",
+      "save": "Guardar",
+      "saving": "Guardando...",
+      "edit": "Editar",
+      "create": "Crear",
+      "types": {
+        "title": "Tipos de proyecto",
+        "singular": "tipo"
+      },
+      "statuses": {
+        "title": "Estados de proyecto",
+        "singular": "estado"
+      },
+      "templates": {
+        "title": "Plantillas de imagen",
+        "description": "Sube la foto base de laptop, móvil, monitor o el marco que quieras usar en galerías.",
+        "new": "Nueva plantilla",
+        "createTitle": "Crear plantilla",
+        "editTitle": "Editar plantilla",
+        "category": "Categoría",
+        "basePhoto": "Foto base de la plantilla",
+        "screenArea": "Área de pantalla",
+        "screenHelp": "Marca en porcentajes dónde se colocará la captura dentro de la foto base.",
+        "x": "X %",
+        "y": "Y %",
+        "width": "Ancho %",
+        "height": "Alto %",
+        "radius": "Radio %",
+        "previewAlt": "Preview plantilla",
+        "selectImage": "Selecciona una imagen",
+        "categories": {
+          "desktop": "Escritorio",
+          "mobile": "Móvil",
+          "web": "Web",
+          "tablet": "Tablet",
+          "other": "Otro"
+        },
+        "baseImage": "Imagen base",
+        "baseImageHelp": "Arrastra la imagen en la vista previa o usa los controles para encajarla completa.",
+        "zoom": "Zoom",
+        "offsetX": "Mover X",
+        "offsetY": "Mover Y",
+        "dragHelp": "Arrastra la imagen para moverla. Arrastra el recuadro para mover el área. Usa el punto de la esquina para estirarla."
+      },
+      "imageEditor": {
+        "title": "Editar imagen",
+        "cancel": "Cancelar",
+        "useImage": "Usar imagen",
+        "processing": "Procesando...",
+        "logoShape": "Forma del logo",
+        "template": "Plantilla",
+        "noTemplates": "Crea primero plantillas en Catálogo.",
+        "zoom": "Zoom",
+        "moveX": "Mover horizontal",
+        "moveY": "Mover vertical",
+        "previewAlt": "Preview",
+        "generationError": "No se pudo generar la imagen",
+        "canvasUnavailable": "Canvas no disponible",
+        "shapes": {
+          "circle": "Circular",
+          "oval": "Ovalada",
+          "rectangle": "Rectangular",
+          "square": "Cuadrada",
+          "triangle": "Triangular",
+          "diamond": "Rombo"
         }
       }
     }

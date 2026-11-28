@@ -1,9 +1,4 @@
-import {Html} from "@react-email/html";
-import {Text} from "@react-email/text";
-import {Section} from "@react-email/section";
-import {Container} from "@react-email/container";
-import {Heading} from "@react-email/heading";
-import {Hr} from "@react-email/hr";
+import {Container, Heading, Hr, Html, Section, Text} from "react-email";
 
 type Props = {
     name: string;
@@ -17,13 +12,11 @@ export default function ContactEmailTemplate({ name, email, subject, message }: 
         <Html>
             <Section style={outer}>
                 <Container style={card}>
-                    {/* Header */}
                     <div style={header}>
                         <Heading style={headerTitle}>Nuevo mensaje de contacto</Heading>
                         <Text style={headerSubtitle}>Has recibido un mensaje desde tu portafolio</Text>
                     </div>
 
-                    {/* Intro */}
                     <div style={introBox}>
                         <Text style={introText}>
                             A continuación encontrarás los detalles del mensaje recibido a través del formulario de contacto.
@@ -32,7 +25,6 @@ export default function ContactEmailTemplate({ name, email, subject, message }: 
 
                     <Hr style={divider} />
 
-                    {/* Info grid */}
                     <div style={infoGrid}>
                         <div style={infoItem}>
                             <span style={infoLabel}>Nombre</span>
@@ -52,7 +44,6 @@ export default function ContactEmailTemplate({ name, email, subject, message }: 
                         </div>
                     </div>
 
-                    {/* Message */}
                     <div style={messageWrap}>
                         <span style={infoLabel}>Mensaje</span>
                         <div style={messageBox}>
@@ -62,7 +53,6 @@ export default function ContactEmailTemplate({ name, email, subject, message }: 
 
                     <Hr style={divider} />
 
-                    {/* Footer */}
                     <Text style={footNote}>
                         Este correo fue enviado desde tu formulario de contacto del portafolio.
                     </Text>
@@ -71,8 +61,6 @@ export default function ContactEmailTemplate({ name, email, subject, message }: 
         </Html>
     );
 }
-
-/* ===== Styles (blue, clean, professional) ===== */
 
 const colors = {
     bg: "#f5f7fb",

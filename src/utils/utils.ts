@@ -1,5 +1,5 @@
-import {SHA256 as sha256} from "crypto-js";
+import {createHash} from "node:crypto";
 
 export const hashPassword = (string: string) => {
-    return sha256(string).toString();
+    return createHash("sha256").update(string).digest("hex");
 };

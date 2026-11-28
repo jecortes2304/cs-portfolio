@@ -5,6 +5,7 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
 const nextConfig: NextConfig = {
     images: {
+        qualities: [30, 70, 75, 100],
         remotePatterns: [
             {
                 protocol: 'http',
@@ -14,7 +15,7 @@ const nextConfig: NextConfig = {
             },
             {
                 protocol: 'https',
-                hostname: 'minio.cortestudios.online',
+                hostname: 'minio.cortestudios.com',
                 pathname: '/**',
             },
         ],

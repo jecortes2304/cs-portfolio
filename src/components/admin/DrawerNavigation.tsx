@@ -39,16 +39,18 @@ const DrawerNavigation: React.FC<{ children: React.ReactNode }> = ({children}) =
                     </div>
 
                     {navItems.map(({href, label, icon: Icon}) => {
-                        const active = pathname === href;
+                        const localizedHref = `/${locale}${href}`;
+                        const active = pathname === localizedHref || pathname.startsWith(`${localizedHref}/`);
                         return (
                             <li key={href} className="text-lg">
                                 <Link
-                                    href={`/${locale}${href}`}
+                                    href={localizedHref}
                                     className={`flex items-center gap-3 px-4 py-2 rounded-lg transition ${
                                         active
-                                            ? "bg-blue-600 text-white"
+                                            ? "bg-primary text-primary-content shadow"
                                             : "text-gray-300 hover:bg-white/10 hover:text-white"
                                     }`}
+                                    aria-current={active ? "page" : undefined}
                                 >
                                     <Icon className="h-5 w-5"/>
                                     {label}

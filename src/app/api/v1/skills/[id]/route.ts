@@ -1,3 +1,4 @@
+import {requireAuth} from "@/lib/auth/sessionUtils";
 import {NextRequest, NextResponse} from "next/server";
 import {SkillRepository} from "@/lib/prisma/skill.repository";
 import {SkillUpdateSchema} from "@/schemas/SkillSchemas";
@@ -40,6 +41,9 @@ export async function PUT(
     req: NextRequest,
     context: { params: Promise<{ id: string }> }
 ) {
+    const {response} = await requireAuth();
+    if (response) return response;
+
     try {
         const {id: routeId} = await context.params;
         const id = Number(routeId);
@@ -74,6 +78,9 @@ export async function DELETE(
     _req: NextRequest,
     context: { params: Promise<{ id: string }> }
 ) {
+    const {response} = await requireAuth();
+    if (response) return response;
+
     try {
         const {id: routeId} = await context.params;
         const id = Number(routeId);

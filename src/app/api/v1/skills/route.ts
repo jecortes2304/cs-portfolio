@@ -1,11 +1,10 @@
+import {requireAuth} from "@/lib/auth/sessionUtils";
 import {NextRequest, NextResponse} from "next/server";
 import {SkillRepository} from "@/lib/prisma/skill.repository";
 import {SkillCreateSchema} from "@/schemas/SkillSchemas";
 
 
 const skillRepository = new SkillRepository();
-
-// GET /api/skills?userId=&visible=
 export async function GET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
@@ -30,9 +29,10 @@ export async function GET(req: NextRequest) {
         );
     }
 }
-
-// POST /api/skills
 export async function POST(req: NextRequest) {
+    const {response} = await requireAuth();
+    if (response) return response;
+
     try {
         const body = (await req.json()) as SkillCreateSchema;
 

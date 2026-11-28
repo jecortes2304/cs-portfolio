@@ -1,3 +1,4 @@
+import {requireAuth} from "@/lib/auth/sessionUtils";
 import {UserSchema} from "@/schemas/UserSchema";
 import {Profile, ProfileData, SocialNetwork, User} from "@prisma/client";
 import {CrudRepositoryComplete} from "@/lib/prisma/CrudRepository";
@@ -16,10 +17,8 @@ export class ProfileRepository extends CrudRepositoryComplete<
     ProfileResponseSchema,
     number
 > {
-    // ------------ MAPPERS ------------
 
     async create(data: ProfileCreateSchema): Promise<ProfileResponseSchema> {
-        // Si ya existe profile para ese userId -> error o usar upsert
         const existing = await prisma.profile.findUnique({
             where: { userId: data.userId },
         });
@@ -86,8 +85,6 @@ export class ProfileRepository extends CrudRepositoryComplete<
         return profiles.map((p) => this.mapProfile(p));
     }
 
-    // ------------ CRUD BÁSICO (por profile.id) ------------
-
     async update(
         id: number,
         data: ProfileUpdateSchema
@@ -100,24 +97,18 @@ export class ProfileRepository extends CrudRepositoryComplete<
         });
 
         if (!existing) return null;
-
-        // Actualizar ProfileData
         let profileDataUpdate: any = {};
         if (data.profileImage !== undefined)
             profileDataUpdate.profileImage = data.profileImage;
         if (data.cvUrl !== undefined) profileDataUpdate.cvUrl = data.cvUrl;
         if (data.aboutMe !== undefined) profileDataUpdate.aboutMe = data.aboutMe;
         if (data.summary !== undefined) profileDataUpdate.summary = data.summary;
-
-        // Manejo simple de socials: si vienen en payload, soft-delete existentes y crear/actualizar nuevas
         if (data.socials) {
             profileDataUpdate.socials = {
-                // marcamos todas como deleted
                 updateMany: {
                     where: { profileDataId: existing.profileData?.id },
                     data: { deleted: true },
                 },
-                // creamos nuevas (ignoramos id para simplificar flujo)
                 create: data.socials
                     .filter((s) => !s.deleted)
                     .map((s) => ({
@@ -224,8 +215,6 @@ export class ProfileRepository extends CrudRepositoryComplete<
         return profiles.map((p) => this.mapProfile(p));
     }
 
-    // ------------ EXTRA DEL CRUD COMPLETO ------------
-
     async deleteAllByIds(ids: number[]): Promise<number> {
         const result = await prisma.profile.updateMany({
             where: { id: { in: ids }, deleted: false },
@@ -314,7 +303,6 @@ export class ProfileRepository extends CrudRepositoryComplete<
         });
 
         if (!existing) {
-            // crear nuevo perfil
             return this.create({
                 userId,
                 profileImage: "profileImage" in data ? data.profileImage : null,
@@ -324,8 +312,6 @@ export class ProfileRepository extends CrudRepositoryComplete<
                 socials: "socials" in data ? (data.socials as any) : [],
             });
         }
-
-        // actualizar existente por id
         return (await this.update(existing.id, data)) as ProfileResponseSchema;
     }
 
@@ -341,8 +327,6 @@ export class ProfileRepository extends CrudRepositoryComplete<
             address: user.address ?? "",
         };
     }
-
-    // ------------ HELPERS ÚTILES ------------
 
     private mapSocial(s: SocialNetwork): any {
         return {
@@ -399,6 +383,9 @@ export async function GET(_req: NextRequest, context: { params: Promise<{ userId
 }
 
 export async function PUT(req: NextRequest, context: { params: Promise<{ userId: string }> }) {
+    const {response} = await requireAuth();
+    if (response) return response;
+
     const {userId} = await context.params;
     const parsedUserId = Number(userId);
 
@@ -412,4 +399,3 @@ export async function PUT(req: NextRequest, context: { params: Promise<{ userId:
 
     return NextResponse.json(profile, {status: 200});
 }
-
